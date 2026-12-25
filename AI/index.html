@@ -1,2 +1,488 @@
-// AI/index.html
-// Managed by Any Body Creations deploy
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D AI Generator | Any Body Creations</title>
+  <meta name="description" content="Generate production-ready 3D characters, bodies and digital fashion from a text prompt or image reference with the Any Body Creations AI studio, free AI creator pipelines, asset upload and a live shader engine." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .spinner {
+      width: 20px; height: 20px; border-radius: 9999px;
+      border: 2px solid rgba(255,255,255,.25); border-top-color: #d2f823;
+      animation: spin .7s linear infinite; display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .glow { box-shadow: 0 0 0 1px rgba(210,248,35,.35), 0 0 24px rgba(210,248,35,.12); }
+    ::selection { background: #d2f823; color: #000; }
+  </style>
+</head>
+<body class="bg-[#0a0b0e] text-gray-200 antialiased selection:bg-[#d2f823] selection:text-black">
+  <a href="#generator" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:bg-[#d2f823] focus:text-black focus:px-3 focus:py-2 focus:rounded-lg focus:text-xs focus:font-bold">Skip to generator</a>
+
+  <!-- Top nav -->
+  <header class="sticky top-0 z-40 bg-[#0d0f14]/90 backdrop-blur-md border-b border-[#1f2430]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="../index.html" class="flex items-center gap-2 group">
+        <span class="w-8 h-8 rounded-lg bg-[#d2f823] flex items-center justify-center">
+          <span class="w-3 h-3 bg-[#0a0b0e] rotate-45"></span>
+        </span>
+        <span class="text-xs font-extrabold tracking-widest text-sm uppercase font-sans">ANY BODY</span>
+        <span class="text-xs text-gray-400 tracking-wider">CREATIONS</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8">
+        <a href="../index.html" class="text-xs uppercase tracking-widest text-gray-300 hover:text-[#d2f823] transition-colors">Studio</a>
+        <a href="../docs/index.html" class="text-xs uppercase tracking-widest text-gray-300 hover:text-[#d2f823] transition-colors">Docs</a>
+        <a href="index.html" class="text-xs uppercase tracking-widest text-[#d2f823] transition-colors" data-i18n="app.aiStudio">AI Studio</a>
+        <a href="../member/index.html" class="text-xs uppercase tracking-widest text-gray-300 hover:text-[#d2f823] transition-colors">Member</a>
+        <a href="../deploy/index.html" class="text-xs uppercase tracking-widest text-gray-300 hover:text-[#d2f823] transition-colors">Deploy</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(210,248,35,.08),transparent_55%)]"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+      <p class="text-xs uppercase tracking-[.3em] text-[#d2f823] mb-4">Sovereign AI Studio</p>
+      <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-3xl">Generate production-ready 3D from a prompt or a photo.</h1>
+      <p class="mt-6 text-lg text-gray-400 max-w-2xl">Describe a body, face or garment — or upload a reference image — and route your idea through the free AI creator pipeline. Own every output.</p>
+    </div>
+  </section>
+
+  <!-- Generator -->
+  <main id="generator" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24" tabindex="-1">
+    <div class="grid lg:grid-cols-[1fr_380px] gap-8">
+      <!-- Prompt panel -->
+      <div class="bg-[#0d0f14] border border-[#1f2430] rounded-2xl p-6 sm:p-8">
+        <label for="prompt" class="block text-sm font-semibold text-white mb-3">Describe your creation</label>
+        <textarea id="prompt" rows="5" placeholder="e.g. a muscular male android with a matte charcoal exoskeleton, cinematic studio lighting, full body, 3D render" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-xl p-4 text-gray-200 placeholder:text-gray-600 focus:outline-none focus:border-[#d2f823] resize-none"></textarea>
+
+        <!-- Image reference upload -->
+        <div class="mt-5">
+          <label for="refInput" class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Reference image (image → 3D)</label>
+          <div class="flex items-center gap-3">
+            <input id="refInput" type="file" accept="image/*" class="text-xs text-gray-400 file:mr-3 file:rounded-lg file:border-0 file:bg-[#1f2430] file:px-3 file:py-2 file:text-xs file:font-medium file:text-gray-200 hover:file:bg-[#2a3040]" />
+            <button id="clearRefBtn" class="hidden text-xs text-gray-400 hover:text-red-400 transition-colors">Remove</button>
+          </div>
+          <div id="refPreviewWrap" class="hidden mt-3">
+            <img id="refPreview" class="w-24 h-24 object-cover rounded-xl border border-[#2d3345]" alt="Reference image preview" />
+            <p id="refStatus" class="mt-2 text-[10px] text-gray-500 font-mono"></p>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <p class="text-xs uppercase tracking-widest text-gray-500 mb-3">Style presets</p>
+          <div class="flex flex-wrap gap-2" id="presets">
+            <button data-preset="" class="preset-btn px-3 py-2 rounded-lg text-xs font-medium border border-[#2d3345] text-gray-300 hover:border-[#d2f823] hover:text-[#d2f823] transition-colors">Neutral</button>
+            <button data-preset="cinematic studio lighting, dramatic rim light, photorealistic 3D render" class="preset-btn px-3 py-2 rounded-lg text-xs font-medium border border-[#2d3345] text-gray-300 hover:border-[#d2f823] hover:text-[#d2f823] transition-colors">Cinematic</button>
+            <button data-preset="soft pastel palette, clean product shot, minimal studio background, high detail 3D render" class="preset-btn px-3 py-2 rounded-lg text-xs font-medium border border-[#2d3345] text-gray-300 hover:border-[#d2f823] hover:text-[#d2f823] transition-colors">Product</button>
+            <button data-preset="dark moody atmosphere, neon accent lighting, hyper-detailed sci-fi 3D render" class="preset-btn px-3 py-2 rounded-lg text-xs font-medium border border-[#2d3345] text-gray-300 hover:border-[#d2f823] hover:text-[#d2f823] transition-colors">Neon Noir</button>
+            <button data-preset="natural daylight, fashion editorial pose, realistic textures, high-res 3D render" class="preset-btn px-3 py-2 rounded-lg text-xs font-medium border border-[#2d3345] text-gray-300 hover:border-[#d2f823] hover:text-[#d2f823] transition-colors">Editorial</button>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 gap-4">
+          <div>
+            <label for="size" class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Aspect</label>
+            <select id="size" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-xl px-3 py-3 text-sm text-gray-200 focus:outline-none focus:border-[#d2f823]">
+              <option value="landscape_4_3">Landscape 4:3</option>
+              <option value="square">Square 1:1</option>
+              <option value="portrait_3_4">Portrait 3:4</option>
+            </select>
+          </div>
+          <div>
+            <label for="count" class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Outputs</label>
+            <select id="count" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-xl px-3 py-3 text-sm text-gray-200 focus:outline-none focus:border-[#d2f823]">
+              <option value="1">1 concept</option>
+              <option value="2">2 concepts</option>
+              <option value="3">3 concepts</option>
+              <option value="4">4 concepts</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- AI creator pipeline -->
+        <div class="mt-6">
+          <p class="text-xs uppercase tracking-widest text-gray-500 mb-2">AI creator pipeline</p>
+          <p class="text-[10px] text-gray-500 font-mono mb-2" id="pipelineNote">Loading free AI creator libraries…</p>
+          <select id="pipeline" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-xl px-3 py-3 text-sm text-gray-200 focus:outline-none focus:border-[#d2f823]" disabled>
+            <option value="">Loading models…</option>
+          </select>
+          <p class="mt-2 text-[10px] text-gray-500 font-mono" id="costNote"></p>
+        </div>
+
+        <button id="generateBtn" class="mt-8 w-full bg-[#d2f823] text-black font-bold py-4 rounded-xl hover:brightness-110 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3">
+          <span id="btnLabel">Generate 3D</span>
+        </button>
+
+        <p id="errorMsg" class="hidden mt-4 text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg p-3" role="alert" aria-live="polite"></p>
+      </div>
+
+      <!-- Results panel -->
+      <div class="bg-[#0d0f14] border border-[#1f2430] rounded-2xl p-6 sm:p-8 h-fit">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-semibold text-white" data-i18n="app.results">Results</h2>
+          <span id="creditNote" class="text-[10px] text-gray-500 font-mono"></span>
+        </div>
+
+        <div id="emptyState" class="text-center py-16">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-[#1f2430] flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d2f823" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          </div>
+          <p class="text-gray-400 text-sm">Your generated concepts will appear here.</p>
+        </div>
+
+        <div id="loadingState" class="hidden text-center py-16">
+          <span class="spinner"></span>
+          <p class="mt-4 text-gray-400 text-sm">Rendering your concept…</p>
+        </div>
+
+        <div id="results" class="hidden grid gap-4"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Render Lab: asset upload, live shader engine, graphic & animation modules -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24" id="renderLab">
+    <div class="bg-[#0d0f14] border border-[#1f2430] rounded-2xl p-6 sm:p-8">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <p class="text-xs uppercase tracking-[.3em] text-[#d2f823] mb-1" data-i18n="app.renderLab">Render Lab</p>
+          <h2 class="text-2xl font-extrabold text-white">Asset upload · live textures · shader engine</h2>
+        </div>
+        <span id="labMsg" class="text-[10px] font-mono text-gray-500"></span>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-8">
+        <!-- Asset upload -->
+        <div>
+          <h3 class="text-sm font-semibold text-white mb-3">Upload assets</h3>
+          <div id="dropZone" tabindex="0" role="button" aria-label="Choose asset files" class="border-2 border-dashed border-[#2d3345] rounded-xl p-8 text-center cursor-pointer hover:border-[#d2f823] transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 mx-auto text-gray-500 mb-3"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+            <p class="text-sm text-gray-400">Drag files, a folder, or a .zip here</p>
+            <p class="text-xs text-gray-600 mt-1">Images become live textures</p>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <label class="text-xs font-medium text-gray-200 bg-[#1f2430] hover:bg-[#2a3040] transition-colors rounded-lg px-3 py-2 cursor-pointer">
+              Choose files
+              <input id="fileInput" type="file" multiple class="hidden" />
+            </label>
+            <label class="text-xs font-medium text-gray-200 bg-[#1f2430] hover:bg-[#2a3040] transition-colors rounded-lg px-3 py-2 cursor-pointer">
+              Choose folder
+              <input id="folderInput" type="file" webkitdirectory class="hidden" />
+            </label>
+            <label class="text-xs font-medium text-gray-200 bg-[#1f2430] hover:bg-[#2a3040] transition-colors rounded-lg px-3 py-2 cursor-pointer">
+              Upload .zip
+              <input id="zipInput" type="file" accept=".zip" class="hidden" />
+            </label>
+          </div>
+          <div id="assetList" class="mt-4 space-y-2 max-h-48 overflow-auto pr-1"></div>
+        </div>
+
+        <!-- Shader engine -->
+        <div>
+          <h3 class="text-sm font-semibold text-white mb-3">Live shader engine</h3>
+          <canvas id="shaderCanvas" class="w-full aspect-video rounded-xl border border-[#1f2430] bg-black" role="img" aria-label="Live shader preview canvas"></canvas>
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div>
+              <label for="paletteSelect" class="block text-[10px] uppercase tracking-widest text-gray-500 mb-1">Graphic module</label>
+              <select id="paletteSelect" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-lg px-3 py-2 text-xs text-gray-200"></select>
+            </div>
+            <div>
+              <label for="animSelect" class="block text-[10px] uppercase tracking-widest text-gray-500 mb-1">Animation module</label>
+              <select id="animSelect" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-lg px-3 py-2 text-xs text-gray-200"></select>
+            </div>
+            <div>
+              <label for="modeSelect" class="block text-[10px] uppercase tracking-widest text-gray-500 mb-1">Shader</label>
+              <select id="modeSelect" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-lg px-3 py-2 text-xs text-gray-200"></select>
+            </div>
+            <div>
+              <label for="speedRange" class="block text-[10px] uppercase tracking-widest text-gray-500 mb-1">Speed</label>
+              <input id="speedRange" type="range" min="0" max="2" step="0.05" value="1" class="w-full accent-[#d2f823]" />
+            </div>
+          </div>
+          <div class="mt-3">
+            <label for="mixRange" class="block text-[10px] uppercase tracking-widest text-gray-500 mb-1">Texture blend</label>
+            <input id="mixRange" type="range" min="0" max="1" step="0.05" value="0.5" class="w-full accent-[#d2f823]" />
+          </div>
+          <div class="mt-3">
+            <label for="intensityRange" class="block text-[10px] uppercase tracking-widest text-gray-500 mb-1">Intensity</label>
+            <input id="intensityRange" type="range" min="0.2" max="2" step="0.05" value="1" class="w-full accent-[#d2f823]" />
+          </div>
+          <label class="mt-4 flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+            <input id="liveTexToggle" type="checkbox" class="accent-[#d2f823] w-4 h-4" />
+            Use uploaded image as live texture
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#1f2430] pb-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-center text-xs font-mono text-gray-500">© 2026 Any Body Creations • Sovereign 3D Creation Suite</div>
+  </footer>
+
+  <!-- Bottom nav -->
+  <nav class="fixed bottom-0 left-0 right-0 z-50 bg-[#0d0f14]/95 backdrop-blur-md border-t border-[#1f2430]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-around">
+      <a href="../index.html" class="flex flex-col items-center gap-1 text-gray-400 hover:text-[#d2f823]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span class="text-[9px] font-mono uppercase tracking-wider">Studio</span>
+      </a>
+      <a href="../docs/index.html" class="flex flex-col items-center gap-1 text-gray-400 hover:text-[#d2f823]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>
+        <span class="text-[9px] font-mono uppercase tracking-wider">Docs</span>
+      </a>
+      <a href="index.html" class="flex flex-col items-center gap-1 text-[#d2f823]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+        <span class="text-[9px] font-mono uppercase tracking-wider">AI</span>
+      </a>
+      <a href="../member/index.html" class="flex flex-col items-center gap-1 text-gray-400 hover:text-[#d2f823]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+        <span class="text-[9px] font-mono uppercase tracking-wider">Member</span>
+      </a>
+      <a href="../deploy/index.html" class="flex flex-col items-center gap-1 text-gray-400 hover:text-[#d2f823]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+        <span class="text-[9px] font-mono uppercase tracking-wider">Deploy</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    const TEXT_MODEL_ID = 'b44969fb-941d-48e8-9c91-22793ad080ca';   // FLUX.2 Flash (text → image)
+    const EDIT_MODEL_ID = '1bf28503-e0d7-4a8a-97e7-af62d98a3f1c';   // FLUX 3.1 Image Fast Edit (image → 3D)
+
+    const promptEl = document.getElementById('prompt');
+    const generateBtn = document.getElementById('generateBtn');
+    const btnLabel = document.getElementById('btnLabel');
+    const errorMsg = document.getElementById('errorMsg');
+    const emptyState = document.getElementById('emptyState');
+    const loadingState = document.getElementById('loadingState');
+    const resultsEl = document.getElementById('results');
+    const creditNote = document.getElementById('creditNote');
+    const sizeEl = document.getElementById('size');
+    const countEl = document.getElementById('count');
+    const pipelineEl = document.getElementById('pipeline');
+    const pipelineNote = document.getElementById('pipelineNote');
+    const costNote = document.getElementById('costNote');
+    const refInput = document.getElementById('refInput');
+    const refPreview = document.getElementById('refPreview');
+    const refPreviewWrap = document.getElementById('refPreviewWrap');
+    const refStatus = document.getElementById('refStatus');
+    const clearRefBtn = document.getElementById('clearRefBtn');
+
+    let activePreset = '';
+    let refUrl = '';
+    let refName = '';
+    let freeModels = [];
+
+    // --- AI creator pipeline: discover free libraries ---
+    async function loadPipeline() {
+      try {
+        pipelineNote.textContent = 'Loading free AI creator libraries…';
+        const list = await window.miniappsAI.listModels({ outputs: ['image'] });
+        freeModels = (list || []).filter((m) => {
+          const caps = m.capabilities || {};
+          return caps.textInput || String(m.capabilitySummary || '').includes('text in');
+        });
+        pipelineEl.innerHTML = '';
+        freeModels.forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = m.title || m.id;
+          pipelineEl.appendChild(opt);
+        });
+        if (freeModels.length === 0) {
+          pipelineEl.innerHTML = '<option value="">No free libraries found</option>';
+          pipelineNote.textContent = 'No free image libraries available.';
+        } else {
+          const defaultIdx = freeModels.findIndex((m) => m.id === TEXT_MODEL_ID);
+          pipelineEl.value = defaultIdx >= 0 ? TEXT_MODEL_ID : freeModels[0].id;
+          pipelineEl.disabled = false;
+          pipelineNote.textContent = `${freeModels.length} free AI creator libraries connected`;
+          updateCost();
+        }
+      } catch (err) {
+        pipelineNote.textContent = 'Could not load model libraries.';
+        console.error('[pipeline]', err);
+      }
+    }
+
+    async function updateCost() {
+      try {
+        const id = pipelineEl.value;
+        if (!id) { costNote.textContent = ''; return; }
+        const detail = await window.miniappsAI.getModel(id);
+        const cost = detail?.estimatedCostPerRun;
+        costNote.textContent = typeof cost === 'number' ? `~${cost} credits per output` : '';
+      } catch (err) {
+        costNote.textContent = '';
+      }
+    }
+
+    pipelineEl.addEventListener('change', updateCost);
+
+    // --- Presets ---
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('border-[#d2f823]', 'text-[#d2f823]', 'bg-[#d2f823]/10'));
+        activePreset = btn.dataset.preset;
+        btn.classList.add('border-[#d2f823]', 'text-[#d2f823]', 'bg-[#d2f823]/10');
+      });
+    });
+
+    // --- Reference image upload ---
+    refInput.addEventListener('change', async () => {
+      const file = refInput.files && refInput.files[0];
+      if (!file) return;
+      try {
+        refStatus.textContent = 'Uploading reference…';
+        const uploaded = await window.miniappsAI.uploadFile(file, { persistence: 'temporary' });
+        refUrl = uploaded.publicUrl;
+        refName = file.name;
+        refPreview.src = refUrl;
+        refPreviewWrap.classList.remove('hidden');
+        clearRefBtn.classList.remove('hidden');
+        refStatus.textContent = `Reference ready: ${file.name}`;
+      } catch (err) {
+        refStatus.textContent = 'Upload failed. Try a smaller image.';
+        console.error('[ref upload]', err);
+      }
+    });
+
+    clearRefBtn.addEventListener('click', () => {
+      refUrl = '';
+      refName = '';
+      refInput.value = '';
+      refPreviewWrap.classList.add('hidden');
+      clearRefBtn.classList.add('hidden');
+      refStatus.textContent = '';
+    });
+
+    // --- Helpers ---
+    function setBusy(busy) {
+      generateBtn.disabled = busy;
+      btnLabel.textContent = busy ? 'Generating…' : (refUrl ? 'Build 3D from image' : 'Generate 3D');
+      emptyState.classList.toggle('hidden', busy);
+      loadingState.classList.toggle('hidden', !busy);
+    }
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.remove('hidden');
+    }
+
+    function clearError() {
+      errorMsg.classList.add('hidden');
+    }
+
+    function buildPrompt() {
+      const base = promptEl.value.trim();
+      if (!base) return null;
+      return activePreset ? base + ', ' + activePreset : base;
+    }
+
+    function mapAspect(value) {
+      if (value === 'square') return '1:1';
+      if (value === 'portrait_3_4') return '3:4';
+      return '4:3';
+    }
+
+    async function buildTextInput(modelId, prompt) {
+      const input = { prompt };
+      try {
+        const detail = await window.miniappsAI.getModel(modelId);
+        const properties = detail?.input?.properties || {};
+        if (Object.prototype.hasOwnProperty.call(properties, 'image_size')) input.image_size = sizeEl.value;
+        if (Object.prototype.hasOwnProperty.call(properties, 'aspect_ratio')) input.aspect_ratio = mapAspect(sizeEl.value);
+        if (Object.prototype.hasOwnProperty.call(properties, 'num_images')) input.num_images = Number(countEl.value);
+        if (Object.prototype.hasOwnProperty.call(properties, 'num_outputs')) input.num_outputs = Number(countEl.value);
+        if (Object.prototype.hasOwnProperty.call(properties, 'output_format')) input.output_format = 'png';
+      } catch (err) {
+        console.warn('[model schema]', err);
+      }
+      return input;
+    }
+
+    function renderImage(url) {
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = 'Generated 3D concept';
+      img.loading = 'lazy';
+      img.className = 'w-full h-auto rounded-xl border border-[#1f2430] glow';
+      const wrap = document.createElement('div');
+      wrap.appendChild(img);
+      return wrap;
+    }
+
+    // --- Generate ---
+    generateBtn.addEventListener('click', async () => {
+      const prompt = buildPrompt();
+      if (!prompt) {
+        showError('Please describe what you want to create first.');
+        promptEl.focus();
+        return;
+      }
+      clearError();
+      setBusy(true);
+      resultsEl.classList.add('hidden');
+
+      try {
+        let result;
+        if (refUrl) {
+          result = await window.miniappsAI.callStructured({
+            modelId: EDIT_MODEL_ID,
+            input: {
+              prompt,
+              image_urls: [refUrl],
+              resolution: '1k',
+              aspect_ratio: mapAspect(sizeEl.value),
+              output_format: 'png',
+            },
+            outputMediaPersistence: 'temporary',
+          });
+        } else {
+          const modelId = pipelineEl.value || TEXT_MODEL_ID;
+          result = await window.miniappsAI.callStructured({
+            modelId,
+            input: await buildTextInput(modelId, prompt),
+            outputMediaPersistence: 'temporary',
+          });
+        }
+
+        const assets = window.miniappsAI.extractMediaAssets(result, { kind: 'image' });
+        if (!assets.length) {
+          throw new Error('No image was returned. Please try a different prompt.');
+        }
+
+        resultsEl.innerHTML = '';
+        assets.forEach((asset) => {
+          if (asset.publicUrl) resultsEl.appendChild(renderImage(asset.publicUrl));
+        });
+
+        resultsEl.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+        loadingState.classList.add('hidden');
+        const usage = result?.usage?.creditsCharged;
+        creditNote.textContent = typeof usage === 'number' ? `~${usage} credits` : '';
+      } catch (err) {
+        loadingState.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        showError('Something went wrong generating your concept. Please try again.');
+        console.error('[AI generator]', err);
+      } finally {
+        setBusy(false);
+        loadingState.classList.add('hidden');
+      }
+    });
+
+    loadPipeline();
+  </script>
+  <script src="render-lab.js"></script>
+  <script src="../Customize.js"></script>
+</body>
+</html>
