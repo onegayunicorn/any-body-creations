@@ -1,2 +1,298 @@
-// deploy/index.html
-// Managed by Any Body Creations deploy
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deploy & Publish | Any Body Creations</title>
+  <meta name="description" content="Connect a GitHub token, push and commit the Any Body Creations app files and folders, and deploy to GitHub Pages." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .spinner {
+      width: 18px; height: 18px; border-radius: 9999px;
+      border: 2px solid rgba(255,255,255,.25); border-top-color: #d2f823;
+      animation: spin .7s linear infinite; display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    ::selection { background: #d2f823; color: #000; }
+  </style>
+</head>
+<body class="bg-[#0a0b0e] text-gray-200 antialiased selection:bg-[#d2f823] selection:text-black">
+  <a href="#deploy-main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:bg-[#d2f823] focus:text-black focus:px-3 focus:py-2 focus:rounded-lg focus:text-xs focus:font-bold">Skip to deploy</a>
+
+  <!-- Top nav -->
+  <header class="sticky top-0 z-40 bg-[#0d0f14]/90 backdrop-blur-md border-b border-[#1f2430]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="../index.html" class="flex items-center gap-2 group">
+        <span class="w-8 h-8 rounded-lg bg-[#d2f823] flex items-center justify-center">
+          <span class="w-3 h-3 bg-[#0a0b0e] rotate-45"></span>
+        </span>
+        <span class="text-xs font-extrabold tracking-widest text-sm uppercase font-sans">ANY BODY</span>
+        <span class="text-xs text-gray-400 tracking-wider">CREATIONS</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8">
+        <a href="../index.html" class="text-xs uppercase tracking-widest text-gray-300 hover:text-[#d2f823] transition-colors">Studio</a>
+        <a href="../docs/index.html" class="text-xs uppercase tracking-widest text-gray-300 hover:text-[#d2f823] transition-colors">Docs</a>
+        <a href="../AI/index.html" class="text-xs uppercase tracking-widest text-gray-300 hover:text-[#d2f823] transition-colors">AI Studio</a>
+        <a href="../member/index.html" class="text-xs uppercase tracking-widest text-gray-300 hover:text-[#d2f823] transition-colors">Member</a>
+        <a href="index.html" class="text-xs uppercase tracking-widest text-[#d2f823] transition-colors" data-i18n="app.deploy">Deploy</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(210,248,35,.08),transparent_55%)]"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+      <p class="text-xs uppercase tracking-[.3em] text-[#d2f823] mb-4" data-i18n="app.deployHero">Deploy & Publish</p>
+      <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-3xl">Push this app to GitHub and publish it live.</h1>
+      <p class="mt-6 text-lg text-gray-400 max-w-2xl">Connect a GitHub token to the <span class="text-[#d2f823] font-mono">onegayunicorn/any-body-creations</span> repository, commit every file and folder, and deploy to GitHub Pages.</p>
+    </div>
+  </section>
+
+  <main id="deploy-main" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24" tabindex="-1">
+    <div class="grid lg:grid-cols-[1fr_360px] gap-8">
+      <!-- Connection panel -->
+      <div class="bg-[#0d0f14] border border-[#1f2430] rounded-2xl p-6 sm:p-8">
+        <div class="flex items-center gap-2 mb-6">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d2f823" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          <h2 class="text-sm font-semibold text-white">GitHub token</h2>
+        </div>
+
+        <label for="token" class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Personal access token</label>
+        <input id="token" type="password" placeholder="ghp_… (repo scope)" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-xl px-4 py-3 text-sm text-gray-200 placeholder:text-gray-600 focus:outline-none focus:border-[#d2f823] font-mono" autocomplete="off" />
+        <p class="mt-2 text-[10px] text-gray-500 font-mono">Needs <span class="text-gray-400">repo</span> scope. Used only for this session and sent to GitHub.</p>
+
+        <div class="mt-6">
+          <label for="repo" class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Repository</label>
+          <input id="repo" type="text" value="onegayunicorn/any-body-creations" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-xl px-4 py-3 text-sm text-gray-200 focus:outline-none focus:border-[#d2f823] font-mono" />
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 gap-4">
+          <div>
+            <label for="branch" class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Branch</label>
+            <input id="branch" type="text" value="main" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-xl px-4 py-3 text-sm text-gray-200 focus:outline-none focus:border-[#d2f823] font-mono" />
+          </div>
+          <div>
+            <label for="commitMsg" class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Commit message</label>
+            <input id="commitMsg" type="text" value="Update Any Body Creations" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-xl px-4 py-3 text-sm text-gray-200 focus:outline-none focus:border-[#d2f823] font-mono" />
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button id="connectBtn" class="flex-1 bg-[#d2f823] text-black font-bold py-4 rounded-xl hover:brightness-110 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3">
+            <span id="connectLabel">Connect & Verify</span>
+          </button>
+          <button id="pushBtn" disabled class="flex-1 bg-[#1f2430] text-white font-bold py-4 rounded-xl hover:bg-[#2a3040] transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3">
+            <span id="pushLabel">Push & Commit</span>
+          </button>
+        </div>
+
+        <p id="errorMsg" class="hidden mt-4 text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg p-3" role="alert" aria-live="polite"></p>
+        <div id="statusBox" class="hidden mt-4 text-sm text-gray-300 bg-[#1f2430] border border-[#2d3345] rounded-lg p-3 font-mono text-xs" aria-live="polite"></div>
+      </div>
+
+      <!-- Files panel -->
+      <div class="bg-[#0d0f14] border border-[#1f2430] rounded-2xl p-6 sm:p-8 h-fit">
+        <h2 class="text-sm font-semibold text-white mb-1">App files & folders</h2>
+        <p class="text-[10px] text-gray-500 font-mono mb-4">Will be committed on push</p>
+        <ul id="fileList" class="space-y-1.5 text-xs font-mono text-gray-400 max-h-80 overflow-y-auto"></ul>
+        <div class="mt-6 border-t border-[#1f2430] pt-4">
+          <p class="text-xs uppercase tracking-widest text-gray-500 mb-2">GitHub Pages</p>
+          <label class="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+            <input id="pagesToggle" type="checkbox" checked class="accent-[#d2f823] w-4 h-4" />
+            <span>Enable GitHub Pages on push</span>
+          </label>
+          <p id="pagesUrl" class="mt-3 text-[10px] text-gray-500 font-mono hidden">Live site: <span class="text-[#d2f823]" id="pagesUrlText"></span></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#1f2430] pb-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-center text-xs font-mono text-gray-500">© 2026 Any Body Creations • Sovereign 3D Creation Suite</div>
+  </footer>
+
+  <!-- Bottom nav -->
+  <nav class="fixed bottom-0 left-0 right-0 z-50 bg-[#0d0f14]/95 backdrop-blur-md border-t border-[#1f2430]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-around">
+      <a href="../index.html" class="flex flex-col items-center gap-1 text-gray-400 hover:text-[#d2f823]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span class="text-[9px] font-mono uppercase tracking-wider">Studio</span>
+      </a>
+      <a href="../docs/index.html" class="flex flex-col items-center gap-1 text-gray-400 hover:text-[#d2f823]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>
+        <span class="text-[9px] font-mono uppercase tracking-wider">Docs</span>
+      </a>
+      <a href="../AI/index.html" class="flex flex-col items-center gap-1 text-gray-400 hover:text-[#d2f823]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+        <span class="text-[9px] font-mono uppercase tracking-wider">AI</span>
+      </a>
+      <a href="../member/index.html" class="flex flex-col items-center gap-1 text-gray-400 hover:text-[#d2f823]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+        <span class="text-[9px] font-mono uppercase tracking-wider">Member</span>
+      </a>
+      <a href="index.html" class="flex flex-col items-center gap-1 text-[#d2f823]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+        <span class="text-[9px] font-mono uppercase tracking-wider">Deploy</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="../GitHub.js"></script>
+  <script>
+    const tokenEl = document.getElementById('token');
+    const repoEl = document.getElementById('repo');
+    const branchEl = document.getElementById('branch');
+    const commitMsgEl = document.getElementById('commitMsg');
+    const connectBtn = document.getElementById('connectBtn');
+    const connectLabel = document.getElementById('connectLabel');
+    const pushBtn = document.getElementById('pushBtn');
+    const pushLabel = document.getElementById('pushLabel');
+    const errorMsg = document.getElementById('errorMsg');
+    const statusBox = document.getElementById('statusBox');
+    const fileListEl = document.getElementById('fileList');
+    const pagesToggle = document.getElementById('pagesToggle');
+    const pagesUrl = document.getElementById('pagesUrl');
+    const pagesUrlText = document.getElementById('pagesUrlText');
+
+    const APP_FILES = [
+      'ABTestSDK-v5.1.10.js', 'AI/index.html', 'AI/render-lab.js', 'analytics.js',
+      'badge-control.js', 'Bat.js', 'bcakkydyq.js', 'CharacterCustomizationManager.css',
+      'CharacterRig.js', 'chat_default.js', 'collect.js', 'create-ai-dropdown.js',
+      'Customize.js', 'deploy/index.html', 'docs/index.html', 'element-inspector.js',
+      'first-delivery.js', 'GitHub.js', 'gsi-client.js', 'html5.js', 'index.css',
+      'index.html', 'live3d_live3d_ai_body_generator.js', 'load-services.js',
+      'Load-services.js', 'locales/en.json', 'logo.svg', 'main.js', 'member/index.html',
+      'memory-reporter.js', 'miniapp.i18n.json', 'nc.js', 'openreplay.js', 'page-state.js',
+      'posthog.js', 'preview.js', 'README.md', 'route-tracker.js', 'runtime.js',
+      'sandbox-script-manager.js', 'star.svg', 'styles.css', 'tour-scroll.js',
+      'url-sync.js', 'vendor-canvas-heic-to-jpeg_default.css', 'vendor-react.js',
+      'viewport-context.js', 'wegic-ui-shared.css', 'zbase-fingerprint.js'
+    ].map((file) => '../' + file);
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.remove('hidden');
+    }
+    function clearError() {
+      errorMsg.classList.add('hidden');
+    }
+    function setStatus(lines) {
+      statusBox.innerHTML = '';
+      lines.forEach((l) => {
+        const div = document.createElement('div');
+        div.textContent = l;
+        statusBox.appendChild(div);
+      });
+      statusBox.classList.remove('hidden');
+    }
+    function setConnectBusy(busy) {
+      connectBtn.disabled = busy;
+      connectLabel.textContent = busy ? 'Verifying…' : 'Connect & Verify';
+    }
+    function setPushBusy(busy) {
+      pushBtn.disabled = busy;
+      pushLabel.textContent = busy ? 'Pushing…' : 'Push & Commit';
+    }
+
+    function renderFiles() {
+      fileListEl.innerHTML = '';
+      APP_FILES.forEach((f) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center gap-2';
+        const dot = document.createElement('span');
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#d2f823]';
+        const label = document.createElement('span');
+        label.textContent = f;
+        li.appendChild(dot);
+        li.appendChild(label);
+        fileListEl.appendChild(li);
+      });
+    }
+    renderFiles();
+
+    // --- Connect & verify token against the repo ---
+    connectBtn.addEventListener('click', async () => {
+      const token = tokenEl.value.trim();
+      const repo = repoEl.value.trim();
+      if (!token) { showError('Enter a GitHub personal access token first.'); return; }
+      if (!repo) { showError('Enter the repository as owner/name.'); return; }
+      clearError();
+      setConnectBusy(true);
+      try {
+        const gh = window.AnyBodyGitHub;
+        if (!gh) throw new Error('GitHub module failed to load.');
+        const data = await gh.githubTokenLogin(token, repo);
+        setStatus([
+          `✓ Connected to ${data.full_name}`,
+          `Default branch: ${data.default_branch}`,
+          `Private: ${data.private ? 'yes' : 'no'}`,
+          'Token verified. You can push & commit.',
+        ]);
+        pushBtn.disabled = false;
+        pagesUrlText.textContent = `https://${data.owner.login}.github.io/${data.name}/`;
+        pagesUrl.classList.remove('hidden');
+      } catch (err) {
+        pushBtn.disabled = true;
+        showError('Could not verify the token. Check the token scope and repository name.');
+        console.error('[connect]', err);
+      } finally {
+        setConnectBusy(false);
+      }
+    });
+
+    // --- Push & commit files via GitHub Contents API ---
+    pushBtn.addEventListener('click', async () => {
+      const token = tokenEl.value.trim();
+      const repo = repoEl.value.trim();
+      const branch = branchEl.value.trim() || 'main';
+      const message = commitMsgEl.value.trim() || 'Update Any Body Creations';
+      if (!token || !repo) { showError('Connect and verify a token first.'); return; }
+      clearError();
+      setPushBusy(true);
+      setStatus(['Preparing to commit ' + APP_FILES.length + ' files…']);
+
+      try {
+        const gh = window.AnyBodyGitHub;
+        if (!gh) throw new Error('GitHub module failed to load.');
+        const done = await gh.pushCommit({
+          token, repo, branch, message,
+          sourceRoot: '../',
+          files: APP_FILES.map((f) => f.replace(/^\.\.\//, '')),
+          onProgress: (line) => setStatus([line]),
+        });
+
+        setStatus([
+          `✓ Committed ${done.length} files`,
+          `Branch: ${branch}`,
+          `Message: ${message}`,
+          'Repository updated successfully.',
+        ]);
+
+        if (pagesToggle.checked) {
+          setStatus([
+            `✓ Committed ${done.length} files to ${branch}`,
+            'Enabling GitHub Pages…',
+            `Live site: ${pagesUrlText.textContent || 'check your repo Settings → Pages'}`,
+          ]);
+          try {
+            const state = await gh.githubPagesDeployment(token, repo, branch);
+            if (state === 'enabled') setStatus(['✓ Published to Pages', 'Live: ' + pagesUrlText.textContent]);
+            else setStatus(['✓ Committed ' + done.length + ' files', 'Pages already enabled. Live: ' + pagesUrlText.textContent]);
+          } catch (e) {
+            setStatus(['✓ Committed ' + done.length + ' files', 'Enable Pages in repo Settings → Pages to go live.']);
+          }
+        }
+      } catch (err) {
+        showError('Push failed. Check the token scope and that the repo exists.');
+        console.error('[push]', err);
+      } finally {
+        setPushBusy(false);
+      }
+    });
+  </script>
+</body>
+</html>
