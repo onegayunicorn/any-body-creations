@@ -159,17 +159,19 @@
     const pagesUrlText = document.getElementById('pagesUrlText');
 
     const APP_FILES = [
-      'ABTestSDK-v5.1.10.js', 'AI/index.html', 'AI/render-lab.js', 'analytics.js',
+      'ABTestSDK-v5.1.10.js', 'AI/index.html', 'AI/meshy-pipeline.js', 'AI/render-lab.js', 'api/meshy.js', 'analytics.js',
       'badge-control.js', 'Bat.js', 'bcakkydyq.js', 'CharacterCustomizationManager.css',
       'CharacterRig.js', 'chat_default.js', 'collect.js', 'create-ai-dropdown.js',
       'Customize.js', 'deploy/index.html', 'docs/index.html', 'element-inspector.js',
       'first-delivery.js', 'GitHub.js', 'gsi-client.js', 'html5.js', 'index.css',
-      'index.html', 'live3d_live3d_ai_body_generator.js', 'load-services.js',
-      'Load-services.js', 'locales/en.json', 'logo.svg', 'main.js', 'member/index.html',
-      'memory-reporter.js', 'miniapp.i18n.json', 'nc.js', 'openreplay.js', 'page-state.js',
+      'HYDROGEN4_SETUP.md', 'scripts/run_stage.py', 'skills/hydrogen-4/SKILL.MD', 'targets.local.json',
+      'index.html', 'live3d_live3d_ai_body_generator.js', 'load-services.js', 'huggingface/index.html', 'huggingface/hub.css',
+      'Load-services.js', 'locales/en.json', 'logo.svg', 'main.js', 'MESHY_SETUP.md', 'member-portal.js', 'member/index.html', 'PWA_NATIVE_SETUP.md',
+      'manifest.webmanifest', 'memory-reporter.js', 'miniapp.i18n.json', 'native-bridge.js', 'nc.js', 'offline.html', 'openreplay.js', 'page-state.js',
       'posthog.js', 'preview.js', 'README.md', 'route-tracker.js', 'runtime.js',
-      'sandbox-script-manager.js', 'star.svg', 'styles.css', 'tour-scroll.js',
-      'url-sync.js', 'vendor-canvas-heic-to-jpeg_default.css', 'vendor-react.js',
+      'pwa-icon.svg', 'sandbox-script-manager.js', 'star.svg', 'styles.css', 'sw.js', 'tour-scroll.js',
+      'url-sync.js', 'studio-mesh-engine.js', 'studio-mesh-tools.js', 'studio-workbench.js', 'suite-nav.js',
+      'vendor-canvas-heic-to-jpeg_default.css', 'vendor-react.js',
       'viewport-context.js', 'wegic-ui-shared.css', 'zbase-fingerprint.js'
     ].map((file) => '../' + file);
 
@@ -214,6 +216,15 @@
     }
     renderFiles();
 
+    function invalidateConnection() {
+      pushBtn.disabled = true;
+      pagesUrl.classList.add('hidden');
+      statusBox.textContent = 'Repository or token changed. Connect & Verify again before publishing.';
+      statusBox.classList.remove('hidden');
+    }
+    tokenEl.addEventListener('input', invalidateConnection);
+    repoEl.addEventListener('input', invalidateConnection);
+
     // --- Connect & verify token against the repo ---
     connectBtn.addEventListener('click', async () => {
       const token = tokenEl.value.trim();
@@ -237,7 +248,7 @@
         pagesUrl.classList.remove('hidden');
       } catch (err) {
         pushBtn.disabled = true;
-        showError('Could not verify the token. Check the token scope and repository name.');
+        showError(String(err && err.message || 'Could not verify the token.').slice(0, 240));
         console.error('[connect]', err);
       } finally {
         setConnectBusy(false);
@@ -287,12 +298,13 @@
           }
         }
       } catch (err) {
-        showError('Push failed. Check the token scope and that the repo exists.');
+        showError(String(err && err.message || 'Push failed. Check the token scope and repository.').slice(0, 240));
         console.error('[push]', err);
       } finally {
         setPushBusy(false);
       }
     });
   </script>
+  <script src="../suite-nav.js" defer></script>
 </body>
 </html>

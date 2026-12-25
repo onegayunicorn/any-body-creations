@@ -1,0 +1,38 @@
+{
+  "schema_version": "0.4.0",
+  "default_network_policy": "opt-in",
+  "targets": {
+    "pytest_local": {
+      "enabled": true,
+      "transport": "cli",
+      "roles": ["verifier"],
+      "command": ["python", "-m", "pytest", "-q"],
+      "timeout_seconds": 300,
+      "network_allowed": false,
+      "description": "Local pytest verifier; requires pytest in the active Python environment."
+    },
+    "pwa_bridge_example": {
+      "enabled": false,
+      "transport": "local-http",
+      "roles": ["handoff_sink"],
+      "endpoint": "http://127.0.0.1:8787/handoff",
+      "timeout_seconds": 10,
+      "network_allowed": false,
+      "description": "Example only. Enable after installing a compatible local handoff receiver."
+    },
+    "android_adb_example": {
+      "enabled": false,
+      "transport": "adb",
+      "roles": ["device_deployer"],
+      "serial": "",
+      "remote_dir": "/sdcard/hydrogen4/incoming",
+      "timeout_seconds": 60,
+      "network_allowed": false,
+      "description": "Example only. Configure an attached or authorized Android device first."
+    }
+  },
+  "handoff_policies": {
+    "archive_fallback_ext": ".txt",
+    "stages": ["build", "pack", "execute", "deploy", "activate", "install"]
+  }
+}

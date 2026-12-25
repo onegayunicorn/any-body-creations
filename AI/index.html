@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D AI Generator | Any Body Creations</title>
-  <meta name="description" content="Generate production-ready 3D characters, bodies and digital fashion from a text prompt or image reference with the Any Body Creations AI studio, free AI creator pipelines, asset upload and a live shader engine." />
+  <title>AI Concept Generator | Any Body Creations</title>
+  <meta name="description" content="Create character and digital fashion concept images with available text-to-image models, then import supported OBJ or STL meshes in Studio." />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     html { scroll-behavior: smooth; }
@@ -47,8 +47,8 @@
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(210,248,35,.08),transparent_55%)]"></div>
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
       <p class="text-xs uppercase tracking-[.3em] text-[#d2f823] mb-4">Sovereign AI Studio</p>
-      <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-3xl">Generate production-ready 3D from a prompt or a photo.</h1>
-      <p class="mt-6 text-lg text-gray-400 max-w-2xl">Describe a body, face or garment — or upload a reference image — and route your idea through the free AI creator pipeline. Own every output.</p>
+      <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-3xl">Create visual concepts for your 3D work.</h1>
+      <p class="mt-6 text-lg text-gray-400 max-w-2xl">Generate a concept image from text or edit a reference image. These are image outputs, not 3D meshes; use Studio to import and edit OBJ or STL geometry.</p>
     </div>
   </section>
 
@@ -62,7 +62,7 @@
 
         <!-- Image reference upload -->
         <div class="mt-5">
-          <label for="refInput" class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Reference image (image → 3D)</label>
+          <label for="refInput" class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Reference image (image edit)</label>
           <div class="flex items-center gap-3">
             <input id="refInput" type="file" accept="image/*" class="text-xs text-gray-400 file:mr-3 file:rounded-lg file:border-0 file:bg-[#1f2430] file:px-3 file:py-2 file:text-xs file:font-medium file:text-gray-200 hover:file:bg-[#2a3040]" />
             <button id="clearRefBtn" class="hidden text-xs text-gray-400 hover:text-red-400 transition-colors">Remove</button>
@@ -107,15 +107,15 @@
         <!-- AI creator pipeline -->
         <div class="mt-6">
           <p class="text-xs uppercase tracking-widest text-gray-500 mb-2">AI creator pipeline</p>
-          <p class="text-[10px] text-gray-500 font-mono mb-2" id="pipelineNote">Loading free AI creator libraries…</p>
+          <p class="text-[10px] text-gray-500 font-mono mb-2" id="pipelineNote">Loading available text-to-image models…</p>
           <select id="pipeline" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-xl px-3 py-3 text-sm text-gray-200 focus:outline-none focus:border-[#d2f823]" disabled>
-            <option value="">Loading models…</option>
+            <option value="">Loading available models…</option>
           </select>
           <p class="mt-2 text-[10px] text-gray-500 font-mono" id="costNote"></p>
         </div>
 
         <button id="generateBtn" class="mt-8 w-full bg-[#d2f823] text-black font-bold py-4 rounded-xl hover:brightness-110 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3">
-          <span id="btnLabel">Generate 3D</span>
+          <span id="btnLabel">Generate concept image</span>
         </button>
 
         <p id="errorMsg" class="hidden mt-4 text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg p-3" role="alert" aria-live="polite"></p>
@@ -132,18 +132,65 @@
           <div class="w-14 h-14 mx-auto rounded-2xl bg-[#1f2430] flex items-center justify-center mb-4">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d2f823" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
           </div>
-          <p class="text-gray-400 text-sm">Your generated concepts will appear here.</p>
+          <p class="text-gray-400 text-sm">Your generated concept images will appear here.</p>
         </div>
 
         <div id="loadingState" class="hidden text-center py-16">
           <span class="spinner"></span>
-          <p class="mt-4 text-gray-400 text-sm">Rendering your concept…</p>
+          <p class="mt-4 text-gray-400 text-sm">Creating your image…</p>
         </div>
 
         <div id="results" class="hidden grid gap-4"></div>
       </div>
     </div>
   </main>
+
+  <section id="meshyPipeline" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24" aria-labelledby="meshy-title">
+    <div class="bg-[#0d0f14] border border-[#1f2430] rounded-2xl p-6 sm:p-8">
+      <p class="text-xs uppercase tracking-[.3em] text-[#d2f823] mb-2" data-i18n="app.ai.meshyEyebrow"></p>
+      <h2 id="meshy-title" class="text-2xl font-extrabold text-white" data-i18n="app.ai.meshyTitle"></h2>
+      <p class="mt-3 max-w-3xl text-sm leading-relaxed text-gray-400" data-i18n="app.ai.meshyIntro"></p>
+
+      <div class="mt-6 grid gap-4 lg:grid-cols-[1fr_auto_auto] lg:items-end">
+        <div>
+          <label for="meshy-endpoint" class="block text-xs uppercase tracking-widest text-gray-500 mb-2" data-i18n="app.ai.meshyEndpointLabel"></label>
+          <input id="meshy-endpoint" type="url" inputmode="url" autocomplete="url" placeholder="https://your-host.example/api/meshy" data-i18n-placeholder="app.ai.meshyEndpointPlaceholder" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-xl px-4 py-3 text-sm text-gray-200 placeholder:text-gray-600 focus:outline-none focus:border-[#d2f823]" />
+        </div>
+        <button id="meshy-save" type="button" class="min-h-11 rounded-xl border border-[#394354] px-4 py-3 text-xs font-semibold text-gray-200 hover:border-[#d2f823] focus:outline-none focus:ring-2 focus:ring-[#d2f823]" data-i18n="app.ai.meshySave"></button>
+        <button id="meshy-test" type="button" class="min-h-11 rounded-xl border border-[#394354] px-4 py-3 text-xs font-semibold text-gray-200 hover:border-[#d2f823] focus:outline-none focus:ring-2 focus:ring-[#d2f823]" data-i18n="app.ai.meshyTest"></button>
+      </div>
+      <p class="mt-2 text-[10px] leading-relaxed text-gray-500" data-i18n="app.ai.meshySetupNote"></p>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="meshy-mode" class="block text-xs uppercase tracking-widest text-gray-500 mb-2" data-i18n="app.ai.meshyModeLabel"></label>
+          <select id="meshy-mode" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-xl px-3 py-3 text-sm text-gray-200 focus:outline-none focus:border-[#d2f823]">
+            <option value="text" data-i18n="app.ai.meshyTextMode"></option>
+            <option value="image" data-i18n="app.ai.meshyImageMode"></option>
+          </select>
+        </div>
+        <div>
+          <label for="meshy-style" class="block text-xs uppercase tracking-widest text-gray-500 mb-2" data-i18n="app.ai.meshyStyleLabel"></label>
+          <select id="meshy-style" class="w-full bg-[#0a0b0e] border border-[#2d3345] rounded-xl px-3 py-3 text-sm text-gray-200 focus:outline-none focus:border-[#d2f823]">
+            <option value="realistic" data-i18n="app.ai.meshyStyleRealistic"></option>
+            <option value="sculpture" data-i18n="app.ai.meshyStyleSculpture"></option>
+            <option value="pbr" data-i18n="app.ai.meshyStylePbr"></option>
+          </select>
+        </div>
+      </div>
+      <label class="mt-4 inline-flex min-h-11 items-center gap-3 text-sm text-gray-300">
+        <input id="meshy-pbr" type="checkbox" checked class="h-4 w-4 accent-[#d2f823]" />
+        <span data-i18n="app.ai.meshyPbrLabel"></span>
+      </label>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <button id="meshy-generate" type="button" class="min-h-12 rounded-xl bg-[#d2f823] px-5 py-3 text-sm font-bold text-black hover:brightness-110 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-white" data-i18n="app.ai.meshyGenerate"></button>
+        <button id="meshy-cancel" type="button" hidden class="min-h-12 rounded-xl border border-red-500/40 px-5 py-3 text-sm font-semibold text-red-300 hover:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-300" data-i18n="app.ai.meshyCancel"></button>
+      </div>
+      <p id="meshy-status" class="mt-4 text-sm text-gray-300" role="status" aria-live="polite"></p>
+      <progress id="meshy-progress" class="mt-3 h-2 w-full accent-[#d2f823]" max="100" value="0" hidden data-i18n-aria-label="app.ai.meshyProgressLabel"></progress>
+      <a id="meshy-result" hidden class="mt-4 inline-flex min-h-11 items-center rounded-xl border border-[#d2f823]/50 px-4 py-3 text-sm font-semibold text-[#d2f823] hover:bg-[#d2f823]/10 focus:outline-none focus:ring-2 focus:ring-[#d2f823]" target="_blank" rel="noopener noreferrer" data-i18n="app.ai.meshyDownload"></a>
+    </div>
+  </section>
 
   <!-- Render Lab: asset upload, live shader engine, graphic & animation modules -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24" id="renderLab">
@@ -254,7 +301,8 @@
 
   <script>
     const TEXT_MODEL_ID = 'b44969fb-941d-48e8-9c91-22793ad080ca';   // FLUX.2 Flash (text → image)
-    const EDIT_MODEL_ID = '1bf28503-e0d7-4a8a-97e7-af62d98a3f1c';   // FLUX 3.1 Image Fast Edit (image → 3D)
+    const EDIT_MODEL_ID = '1bf28503-e0d7-4a8a-97e7-af62d98a3f1c';   // FLUX 3.1 Image Fast Edit (image → image)
+    const t = (key, values) => window.miniappI18n?.t?.(key, values) ?? key;
 
     const promptEl = document.getElementById('prompt');
     const generateBtn = document.getElementById('generateBtn');
@@ -278,53 +326,61 @@
     let activePreset = '';
     let refUrl = '';
     let refName = '';
-    let freeModels = [];
+    let availableModels = [];
 
-    // --- AI creator pipeline: discover free libraries ---
+    // --- Discover currently available text-to-image models ---
     async function loadPipeline() {
       try {
-        pipelineNote.textContent = 'Loading free AI creator libraries…';
+        pipelineNote.textContent = t('app.ai.modelsLoading');
         const list = await window.miniappsAI.listModels({ outputs: ['image'] });
-        freeModels = (list || []).filter((m) => {
+        availableModels = (list || []).filter((m) => {
           const caps = m.capabilities || {};
-          return caps.textInput || String(m.capabilitySummary || '').includes('text in');
+          if (caps.textInput) return !caps.imageInput;
+          const summary = String(m.capabilitySummary || '').toLowerCase();
+          return summary.includes('text in') && !summary.includes('image in');
         });
         pipelineEl.innerHTML = '';
-        freeModels.forEach((m) => {
+        availableModels.forEach((m) => {
           const opt = document.createElement('option');
           opt.value = m.id;
           opt.textContent = m.title || m.id;
           pipelineEl.appendChild(opt);
         });
-        if (freeModels.length === 0) {
-          pipelineEl.innerHTML = '<option value="">No free libraries found</option>';
-          pipelineNote.textContent = 'No free image libraries available.';
+        if (availableModels.length === 0) {
+          pipelineEl.replaceChildren();
+          const option = document.createElement('option');
+          option.value = '';
+          option.textContent = t('app.ai.modelsUnavailable');
+          pipelineEl.appendChild(option);
+          pipelineNote.textContent = t('app.ai.modelsUnavailable');
         } else {
-          const defaultIdx = freeModels.findIndex((m) => m.id === TEXT_MODEL_ID);
-          pipelineEl.value = defaultIdx >= 0 ? TEXT_MODEL_ID : freeModels[0].id;
+          const defaultIdx = availableModels.findIndex((m) => m.id === TEXT_MODEL_ID);
+          pipelineEl.value = defaultIdx >= 0 ? TEXT_MODEL_ID : availableModels[0].id;
           pipelineEl.disabled = false;
-          pipelineNote.textContent = `${freeModels.length} free AI creator libraries connected`;
+          pipelineNote.textContent = t('app.ai.modelsLoaded', { count: availableModels.length });
           updateCost();
         }
       } catch (err) {
-        pipelineNote.textContent = 'Could not load model libraries.';
+        pipelineNote.textContent = t('app.ai.modelsFailed');
         console.error('[pipeline]', err);
       }
     }
 
     async function updateCost() {
       try {
-        const id = pipelineEl.value;
+        const id = refUrl ? EDIT_MODEL_ID : pipelineEl.value;
         if (!id) { costNote.textContent = ''; return; }
         const detail = await window.miniappsAI.getModel(id);
         const cost = detail?.estimatedCostPerRun;
-        costNote.textContent = typeof cost === 'number' ? `~${cost} credits per output` : '';
+        const count = refUrl ? 1 : Math.max(1, Number(countEl.value) || 1);
+        costNote.textContent = typeof cost === 'number' ? t(refUrl ? 'app.ai.refCostEstimate' : 'app.ai.costEstimate', { credits: cost * count, count }) : '';
       } catch (err) {
         costNote.textContent = '';
       }
     }
 
     pipelineEl.addEventListener('change', updateCost);
+    countEl.addEventListener('change', updateCost);
 
     // --- Presets ---
     document.querySelectorAll('.preset-btn').forEach((btn) => {
@@ -340,16 +396,24 @@
       const file = refInput.files && refInput.files[0];
       if (!file) return;
       try {
-        refStatus.textContent = 'Uploading reference…';
+        if (!file.type.startsWith('image/') || file.size > 20 * 1024 * 1024) {
+          refPreviewWrap.classList.remove('hidden');
+          refStatus.textContent = t('app.ai.referenceInvalid');
+          refInput.value = '';
+          return;
+        }
+        refPreviewWrap.classList.remove('hidden');
+        refStatus.textContent = t('app.ai.uploadingReference');
         const uploaded = await window.miniappsAI.uploadFile(file, { persistence: 'temporary' });
         refUrl = uploaded.publicUrl;
         refName = file.name;
         refPreview.src = refUrl;
         refPreviewWrap.classList.remove('hidden');
         clearRefBtn.classList.remove('hidden');
-        refStatus.textContent = `Reference ready: ${file.name}`;
+        refStatus.textContent = t('app.ai.referenceReady', { name: file.name });
+        updateCost();
       } catch (err) {
-        refStatus.textContent = 'Upload failed. Try a smaller image.';
+        refStatus.textContent = t('app.ai.referenceFailed');
         console.error('[ref upload]', err);
       }
     });
@@ -361,13 +425,14 @@
       refPreviewWrap.classList.add('hidden');
       clearRefBtn.classList.add('hidden');
       refStatus.textContent = '';
+      updateCost();
     });
 
     // --- Helpers ---
     function setBusy(busy) {
       generateBtn.disabled = busy;
-      btnLabel.textContent = busy ? 'Generating…' : (refUrl ? 'Build 3D from image' : 'Generate 3D');
-      emptyState.classList.toggle('hidden', busy);
+      btnLabel.textContent = busy ? t('app.ai.generating') : (refUrl ? t('app.ai.editReference') : t('app.ai.generateConcept'));
+      emptyState.classList.toggle('hidden', busy || resultsEl.childElementCount > 0);
       loadingState.classList.toggle('hidden', !busy);
     }
 
@@ -411,7 +476,7 @@
     function renderImage(url) {
       const img = document.createElement('img');
       img.src = url;
-      img.alt = 'Generated 3D concept';
+      img.alt = t('app.ai.generatedImageAlt');
       img.loading = 'lazy';
       img.className = 'w-full h-auto rounded-xl border border-[#1f2430] glow';
       const wrap = document.createElement('div');
@@ -427,8 +492,14 @@
         promptEl.focus();
         return;
       }
+      if (!refUrl && pipelineEl.disabled) {
+        showError(t('app.ai.modelsUnavailable'));
+        pipelineEl.focus();
+        return;
+      }
       clearError();
       setBusy(true);
+      resultsEl.replaceChildren();
       resultsEl.classList.add('hidden');
 
       try {
@@ -454,12 +525,12 @@
           });
         }
 
-        const assets = window.miniappsAI.extractMediaAssets(result, { kind: 'image' });
+        const assets = window.miniappsAI.extractMediaAssets(result, { kind: 'image' }).filter((asset) => Boolean(asset.publicUrl));
         if (!assets.length) {
           throw new Error('No image was returned. Please try a different prompt.');
         }
 
-        resultsEl.innerHTML = '';
+        resultsEl.replaceChildren();
         assets.forEach((asset) => {
           if (asset.publicUrl) resultsEl.appendChild(renderImage(asset.publicUrl));
         });
@@ -472,7 +543,7 @@
       } catch (err) {
         loadingState.classList.add('hidden');
         emptyState.classList.remove('hidden');
-        showError('Something went wrong generating your concept. Please try again.');
+        showError(t('app.ai.generationFailed'));
         console.error('[AI generator]', err);
       } finally {
         setBusy(false);
@@ -484,5 +555,7 @@
   </script>
   <script src="render-lab.js"></script>
   <script src="../Customize.js"></script>
+  <script src="meshy-pipeline.js"></script>
+  <script src="../suite-nav.js" defer></script>
 </body>
 </html>

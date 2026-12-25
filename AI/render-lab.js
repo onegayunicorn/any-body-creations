@@ -227,6 +227,9 @@
   requestAnimationFrame(render);
 
   let textures = [];
+  let activeTextureUrl = '';
+  let activeGlTexture = null;
+  let textureLoadSequence = 0;
   function renderAssetList() {
     assetList.innerHTML = '';
     if (textures.length === 0) {
@@ -266,26 +269,50 @@
         useBtn.textContent = t('app.useTexture');
         useBtn.className = 'text-[10px] font-medium text-[#d2f823] hover:underline';
         useBtn.addEventListener('click', () => {
+          activeTextureUrl = tex.url;
           loadTexture(tex.url);
           liveTexToggle.checked = true;
           labMsg.textContent = t('app.liveTexture', { name: tex.name });
         });
         row.appendChild(useBtn);
       }
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.textContent = t('app.removeAsset');
+      removeBtn.className = 'min-h-9 px-2 text-[10px] text-gray-400 hover:text-red-300 focus:outline-none focus:ring-2 focus:ring-[#d2f823] rounded';
+      removeBtn.setAttribute('aria-label', t('app.removeAssetNamed', { name: tex.name }));
+      removeBtn.addEventListener('click', () => {
+        textures = textures.filter((item) => item !== tex);
+        if (activeTextureUrl === tex.url) {
+          textureLoadSequence += 1;
+          activeTextureUrl = '';
+          texLoaded = false;
+          liveTexToggle.checked = false;
+          if (activeGlTexture) { gl.deleteTexture(activeGlTexture); activeGlTexture = null; }
+          gl.uniform1i(uHasTexture, 0);
+        }
+        renderAssetList();
+        labMsg.textContent = t('app.assetRemoved', { name: tex.name });
+      });
+      row.appendChild(removeBtn);
       assetList.appendChild(row);
     });
   }
 
   function loadTexture(url) {
+    const sequence = ++textureLoadSequence;
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
+      if (sequence !== textureLoadSequence) return;
+      if (activeGlTexture) gl.deleteTexture(activeGlTexture);
       if (!texLoaded) {
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
         texLoaded = true;
       }
       gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      activeGlTexture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, activeGlTexture);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
@@ -300,6 +327,10 @@
   async function handleFiles(fileList) {
     const files = Array.from(fileList || []);
     if (!files.length) return;
+    if (files.some((file) => file.size > 50 * 1024 * 1024)) {
+      labMsg.textContent = t('app.fileTooLarge');
+      return;
+    }
     labMsg.textContent = t('app.uploadingFiles', { count: files.length });
     const images = files.filter((f) => f.type.startsWith('image/'));
     const others = files.filter((f) => !f.type.startsWith('image/'));
@@ -354,6 +385,11 @@
   zipInput.addEventListener('change', async () => {
     const file = zipInput.files && zipInput.files[0];
     if (!file) return;
+    if (file.size > 50 * 1024 * 1024) {
+      labMsg.textContent = t('app.fileTooLarge');
+      zipInput.value = '';
+      return;
+    }
     labMsg.textContent = t('app.uploadingZip');
     try {
       const uploaded = await window.miniappsAI.uploadFile(file, { persistence: 'temporary' });
