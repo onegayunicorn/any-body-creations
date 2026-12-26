@@ -1,8 +1,10 @@
 /* Any Body Creations PWA shell; API and external requests are never cached. */
-const CACHE_NAME = 'abc-pwa-shell-v1';
+const CACHE_NAME = 'abc-pwa-shell-v2';
 const SHELL_FILES = [
   './index.html', './offline.html', './manifest.webmanifest', './pwa-icon.svg',
-  './styles.css', './suite-nav.js', './native-bridge.js'
+  './styles.css', './suite-nav.js', './native-bridge.js',
+  './studio-workbench.js', './studio-mesh-engine.js', './studio-mesh-tools.js',
+  './studio-agent-canvas.js'
 ];
 
 self.addEventListener('install', (event) => {
